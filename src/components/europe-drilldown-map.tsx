@@ -101,11 +101,30 @@ export function EuropeDrilldownMap({
     return { center: EUROPE_CENTER, scale: EUROPE_SCALE };
   }, [level, country, countryCentroid, cityCentroid]);
 
+  // Countries with venues in a single city skip the coarse country view (the
+  // 110m world data only shows a rough outline) and go straight to streets.
+  function citiesIn(target: string) {
+    return Array.from(
+      new Set(plottable.filter((l) => l.country === target && l.city).map((l) => l.city!)),
+    );
+  }
+
+  function openCountry(target: string) {
+    const cities = citiesIn(target);
+    setCountry(target);
+    setActiveName(null);
+    if (cities.length === 1) {
+      setCity(cities[0]);
+      setLevel("city");
+    } else {
+      setCity(null);
+      setLevel("country");
+    }
+  }
+
   function handleMarkerClick(listing: VenueListing) {
     if (level === "europe" && listing.country) {
-      setCountry(listing.country);
-      setLevel("country");
-      setActiveName(null);
+      openCountry(listing.country);
       return;
     }
     if (level === "country" && listing.city) {
@@ -119,6 +138,10 @@ export function EuropeDrilldownMap({
 
   function goBack() {
     if (level === "city") {
+      if (country && citiesIn(country).length === 1) {
+        goToLevel("europe");
+        return;
+      }
       setLevel("country");
       setCity(null);
       setActiveName(null);
@@ -160,7 +183,7 @@ export function EuropeDrilldownMap({
             <>
               {" / "}
               <button
-                onClick={() => goToLevel("country")}
+                onClick={() => (citiesIn(country).length === 1 ? undefined : goToLevel("country"))}
                 className={level === "country" ? "text-bacchi-red" : "hover:underline"}
               >
                 {country}
@@ -186,7 +209,7 @@ export function EuropeDrilldownMap({
 
       <div className="relative overflow-hidden rounded-sm border-2 border-bacchi-ink bg-bacchi-cream">
         {locationTag && (
-          <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-full border-2 border-bacchi-ink bg-bacchi-cream px-4 py-1.5">
+          <div className="pointer-events-none absolute left-3 top-3 z-[1000] rounded-full border-2 border-bacchi-ink bg-bacchi-cream px-4 py-1.5">
             <p className="font-display text-sm tracking-wide text-bacchi-ink">
               {locationTag.toUpperCase()}
             </p>
@@ -212,8 +235,7 @@ export function EuropeDrilldownMap({
                       geography={geo}
                       onClick={() => {
                         if (level === "europe" && countries.includes(geo.properties.name)) {
-                          setCountry(geo.properties.name);
-                          setLevel("country");
+                          openCountry(geo.properties.name);
                         }
                       }}
                       fill={isActiveCountry ? "#e7dcc4" : "#f1e9d8"}

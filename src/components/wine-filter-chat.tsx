@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SommelierIcon } from "@/components/sommelier-icon";
 import { useLanguage } from "@/lib/i18n/language-context";
 import type { FilterableWine } from "@/lib/bacchi-persona";
+import { RichText } from "@/components/rich-text";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -84,7 +85,7 @@ export function WineFilterChat({
               className={message.role === "user" ? "text-bacchi-ink/70" : "text-bacchi-ink/90"}
             >
               <span className="font-semibold">{message.role === "user" ? "Jij" : "Bacchi"}:</span>{" "}
-              {message.content}
+              <RichText text={message.content} />
             </p>
           ))}
         </div>
