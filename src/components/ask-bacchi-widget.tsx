@@ -5,6 +5,7 @@ import { useState } from "react";
 import { SommelierIcon } from "@/components/sommelier-icon";
 import { useLanguage } from "@/lib/i18n/language-context";
 import type { WineContext } from "@/lib/bacchi-persona";
+import { RichText } from "@/components/rich-text";
 
 type Labels = {
   askBacchiLabel: string;
@@ -74,7 +75,7 @@ export function AskBacchiWidget({ wine, labels }: { wine: WineContext; labels: L
                 Bacchi is even niet bereikbaar. Probeer het later opnieuw.
               </p>
             ) : (
-              <p className="text-sm text-bacchi-ink/90">{intro}</p>
+              <p className="text-sm text-bacchi-ink/90"><RichText text={intro ?? ""} /></p>
             )}
           </div>
           {!loading && (

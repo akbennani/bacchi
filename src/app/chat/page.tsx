@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { useLanguage } from "@/lib/i18n/language-context";
 import type { WineContext } from "@/lib/bacchi-persona";
+import { RichText } from "@/components/rich-text";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -86,7 +87,7 @@ function ChatContent() {
                   : "mr-auto max-w-[80%] rounded-2xl rounded-bl-sm bg-bacchi-cream px-4 py-2"
               }
             >
-              {message.content}
+              <RichText text={message.content} />
             </div>
           ))}
           {loading && (
