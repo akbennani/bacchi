@@ -19,14 +19,14 @@
 
 - [Next.js](https://nextjs.org) (App Router) met React en TypeScript
 - Tailwind CSS v4
-- OpenAI API (`gpt-4o-mini`) met streaming via een Route Handler (`src/app/api/chat/route.ts`)
+- Claude API (`claude-opus-5-5`) via de Anthropic SDK, met streaming via een Route Handler (`src/app/api/chat/route.ts`)
 - De persoonlijkheid van Bacchi staat in `src/lib/bacchi-persona.ts`
 
 ## Lokaal draaien
 
 ```bash
 npm install
-echo "OPENAI_API_KEY=sk-..." > .env.local
+echo "ANTHROPIC_API_KEY=sk-ant-..." > .env.local
 npm run dev
 ```
 
@@ -35,7 +35,7 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Live zetten op Vercel
 
 1. Ga naar [vercel.com/new](https://vercel.com/new) en importeer deze repository.
-2. Voeg onder *Environment Variables* `OPENAI_API_KEY` toe.
+2. Voeg onder *Environment Variables* `ANTHROPIC_API_KEY` toe (maak een key aan op [platform.claude.com](https://platform.claude.com)).
 3. Klik op *Deploy*. Je krijgt een publieke link, bijvoorbeeld `bacchi.vercel.app`, die je kunt delen.
 
-Tip: stel in je OpenAI-dashboard een maandlimiet in, zodat een gedeelde demo-link geen verrassingen oplevert.
+Tip: stel in de Claude Console een maandelijkse uitgavenlimiet in, zodat een gedeelde demo-link geen verrassingen oplevert.
