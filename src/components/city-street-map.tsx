@@ -44,18 +44,19 @@ export function CityStreetMap({
       mapRef.current = map;
       L.control.zoom({ position: "topright" }).addTo(map);
 
-      // CARTO Voyager is the map style Bacchi was designed around. Since
+      // CARTO Positron (light_all), tinted cream to match Bacchi's outline maps. Since
       // September 2026 CARTO only serves its raster tiles with a (free) key,
       // so it is read from NEXT_PUBLIC_CARTO_KEY. Without a key, fall back to
       // OpenStreetMap tiles, toned down to fit the cream/ink palette.
       const cartoKey = process.env.NEXT_PUBLIC_CARTO_KEY;
       if (cartoKey) {
         L.tileLayer(
-          `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(cartoKey)}`,
+          `https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(cartoKey)}`,
           {
             attribution:
               '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
             maxZoom: 19,
+            className: "bacchi-tiles",
           },
         ).addTo(map);
       } else {

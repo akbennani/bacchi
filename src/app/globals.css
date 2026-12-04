@@ -62,7 +62,7 @@ body {
   }
 }
 
-/* Street-map tiles, toned down to match the cream/ink palette. */
+/* Street-map tiles, tinted cream so they match the Europe/country maps. */
 .bacchi-tiles {
-  filter: grayscale(0.55) sepia(0.2) contrast(0.95) brightness(1.03);
+  filter: sepia(0.35) saturate(0.8) brightness(1.01) contrast(0.97);
 }
