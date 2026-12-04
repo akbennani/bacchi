@@ -11,8 +11,8 @@ import { AskBacchiWidget } from "@/components/ask-bacchi-widget";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { caveDetails } from "@/lib/wines/caves";
 
-const VenueMap = dynamic(
-  () => import("@/components/venue-map").then((mod) => mod.VenueMap),
+const CityStreetMap = dynamic(
+  () => import("@/components/city-street-map").then((mod) => mod.CityStreetMap),
   { ssr: false },
 );
 
@@ -30,6 +30,10 @@ export default function CaveDetailPage() {
   const cave = caveDetails[params.slug];
   const listing = dictionary.cavesPage.listings.find((item) => item.slug === params.slug);
   const displayName = cave?.name ?? listing?.name ?? params.slug;
+  const websiteUrl = cave?.websiteUrl ?? listing?.websiteUrl;
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${displayName} ${listing?.city ?? "Amsterdam"}`,
+  )}`;
 
   return (
     <>
@@ -134,7 +138,40 @@ export default function CaveDetailPage() {
             </p>
           </>
         ) : (
-          <p className="mt-8 text-lg text-bacchi-ink/70">{caveDetailPage.comingSoonNote}</p>
+          <>
+            {listing && (
+              <p className="mt-6 max-w-2xl text-lg text-bacchi-ink/80">{listing.tagline}</p>
+            )}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a
+                href={websiteUrl ?? mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full border-2 border-bacchi-ink bg-bacchi-ink px-4 py-2 text-xs font-semibold uppercase tracking-wide text-bacchi-cream transition-colors hover:bg-bacchi-red hover:border-bacchi-red"
+              >
+                {websiteUrl ? caveDetailPage.assortmentLabel : caveDetailPage.mapsLabel} &rarr;
+              </a>
+              {websiteUrl && (
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full border-2 border-bacchi-ink px-4 py-2 text-xs font-semibold uppercase tracking-wide transition-colors hover:bg-bacchi-ink hover:text-bacchi-cream"
+                >
+                  {caveDetailPage.mapsLabel}
+                </a>
+              )}
+            </div>
+            {listing?.coordinates && (
+              <div className="mt-10">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-bacchi-red">
+                  {caveDetailPage.locationLabel}
+                </p>
+                <CityStreetMap listings={[listing]} detailLabel={caveDetailPage.mapsLabel} />
+              </div>
+            )}
+            <p className="mt-8 text-sm italic text-bacchi-ink/60">{caveDetailPage.comingSoonNote}</p>
+          </>
         )}
       </main>
     </>

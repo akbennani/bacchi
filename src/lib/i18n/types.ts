@@ -14,6 +14,7 @@ type VenueListing = {
   tagline: string;
   photoUrl: string;
   slug?: string;
+  websiteUrl?: string;
   coordinates?: [number, number];
   country?: string;
   city?: string;
@@ -61,6 +62,9 @@ export type Dictionary = {
   cavesPage: { heading: string; intro: string; listings: VenueListing[]; listViewLabel: string; mapViewLabel: string; detailLabel: string };
   caveDetailPage: {
     backLabel: string;
+    assortmentLabel: string;
+    mapsLabel: string;
+    locationLabel: string;
     websiteLabel: string;
     priceLabel: string;
     buyLabel: string;
