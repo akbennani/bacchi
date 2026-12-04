@@ -44,14 +44,28 @@ export function CityStreetMap({
       mapRef.current = map;
       L.control.zoom({ position: "topright" }).addTo(map);
 
-      // CARTO's free basemaps now watermark every tile with "API key required",
-      // so use the standard OpenStreetMap tiles, toned down to fit Bacchi's style.
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        maxZoom: 19,
-        className: "bacchi-tiles",
-      }).addTo(map);
+      // CARTO Voyager is the map style Bacchi was designed around. Since
+      // September 2026 CARTO only serves its raster tiles with a (free) key,
+      // so it is read from NEXT_PUBLIC_CARTO_KEY. Without a key, fall back to
+      // OpenStreetMap tiles, toned down to fit the cream/ink palette.
+      const cartoKey = process.env.NEXT_PUBLIC_CARTO_KEY;
+      if (cartoKey) {
+        L.tileLayer(
+          `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(cartoKey)}`,
+          {
+            attribution:
+              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            maxZoom: 19,
+          },
+        ).addTo(map);
+      } else {
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution:
+            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          maxZoom: 19,
+          className: "bacchi-tiles",
+        }).addTo(map);
+      }
 
       const bacchiIcon = L.divIcon({
         className: "",
