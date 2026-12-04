@@ -13,12 +13,12 @@
 - **Sommelier**: smaakprofiel achterhalen, wijn-spijscombinaties, advies binnen budget, met uitleg over druif, regio en stijl.
 - **Horecagids**: restaurants, bars en hotels op basis van stad, gelegenheid, sfeer en budget.
 - **Startsuggesties** zodat je meteen kunt proberen, en **streaming antwoorden** die woord voor woord verschijnen.
-- Responsive ontwerp, Nederlandse SEO-metadata en een automatisch gegenereerde preview-afbeelding voor delen op social media.
+- Licht en donker thema, werkt op mobiel, Nederlandse SEO-metadata en een automatisch gegenereerde preview-afbeelding voor delen op social media.
 
 ## Tech stack
 
 - [Next.js](https://nextjs.org) (App Router) met React en TypeScript
-- Tailwind CSS v4, fonts Fraunces en Geist via `next/font`
+- Tailwind CSS v4
 - OpenAI API (`gpt-4o-mini`) met streaming via een Route Handler (`src/app/api/chat/route.ts`)
 - De persoonlijkheid van Bacchi staat in `src/lib/bacchi-persona.ts`
 

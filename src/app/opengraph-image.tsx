@@ -14,10 +14,10 @@ export default function Image() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#f4efe6",
-          color: "#16120f",
+          background: "#ffffff",
+          color: "#171717",
           padding: "72px 80px",
-          borderBottom: "24px solid #7a1f2b",
+          borderBottom: "16px solid #171717",
         }}
       >
         <div
@@ -26,7 +26,7 @@ export default function Image() {
             fontSize: 28,
             letterSpacing: 8,
             textTransform: "uppercase",
-            color: "#7a1f2b",
+            color: "#171717",
           }}
         >
           Wijn · Eten · Slapen
@@ -35,7 +35,7 @@ export default function Image() {
           <div style={{ fontSize: 150, fontWeight: 700, lineHeight: 1 }}>
             Bacchi
           </div>
-          <div style={{ fontSize: 48, marginTop: 24, color: "#6f655b" }}>
+          <div style={{ fontSize: 48, marginTop: 24, color: "#6b7280" }}>
             Welke wijn, welk restaurant, welk hotel?
           </div>
         </div>
