@@ -4,13 +4,13 @@
 
 ![Bacchi homepage](docs/screenshots/home-desktop.png)
 
-| Wijnen | Restaurants |
-| --- | --- |
-| ![Wijnen](docs/screenshots/wines-desktop.png) | ![Restaurants](docs/screenshots/restaurants-desktop.png) |
+![Bacchi-advies als aanbevelingskaarten](docs/screenshots/chat-desktop.png)
 
 ## Wat het doet
 
-- **Vraag het Bacchi** (`/chat`): een sommelier die eerst doorvraagt (kleur, droog/zoet, licht/vol, gelegenheid, budget) en dan concreet adviseert.
+- **Vraagbalk op de homepage**: stel direct je vraag of klik een voorbeeldvraag aan, en de chat start meteen.
+- **Vraag het Bacchi** (`/chat`): een sommelier die hooguit twee vragen stelt en dan concreet adviseert.
+- **Aanbevelingskaarten**: het advies verschijnt als wijn-, restaurant- en cavekaarten, gekoppeld aan de Bacchi-selectie (met prijs, "Bekijk" en "Koop").
 - **Wijnen** (`/wines`): catalogus met een chat-filter die de lijst live versmalt op basis van wat je vertelt, plus een korte introductie per fles.
 - **Restaurants** en **Caves**: plekken waar de wijnkaart serieus wordt genomen, op een kaart van Europa met inzoomen tot op straatniveau.
 - Meertalig (NL/EN/FR) en responsive.

@@ -17,6 +17,10 @@ export const fr: Dictionary = {
       "Bacchi est ton sommelier personnel. Dis-nous ce que tu cherches, envoie une photo d'une bouteille ou d'une carte des vins, et reçois un conseil vraiment utile.",
     tagline: "Tout ce qu'il faut pour choisir le bon vin.",
     cta: "COMMENCE LA CONVERSATION",
+    askPlaceholder: "Qu'est-ce qui te ferait plaisir ? Ex. un rouge pour un bœuf mijoté",
+    askButton: "DEMANDER",
+    examplesLabel: "Ou essaie :",
+    examples: ["Un rouge pour un bœuf mijoté, moins de 15 €", "Où bien boire du vin ce soir à Amsterdam ?", "J'adore le Chardonnay, que goûter ensuite ?", "Des bulles festives pour un anniversaire"],
   },
   features: [
     {
@@ -42,6 +46,13 @@ export const fr: Dictionary = {
     send: "Envoyer",
     thinking: "Bacchi réfléchit...",
     greeting: "Salut, je suis Bacchi, ton sommelier. De quoi as-tu envie aujourd'hui ?",
+    picks: {
+      heading: "BACCHI RECOMMANDE",
+      inSelection: "Dans la sélection Bacchi",
+      view: "Voir",
+      buy: "Acheter",
+      kinds: { wine: "Vin", restaurant: "Restaurant", cave: "Cave" },
+    },
   },
   about: {
     heading: "LE MONDE DU VIN",

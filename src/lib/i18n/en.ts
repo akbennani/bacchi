@@ -17,6 +17,10 @@ export const en: Dictionary = {
       "Bacchi is your personal sommelier. Tell us what you're after, send a photo of a bottle or wine list, and get advice you can actually use.",
     tagline: "Everything you need to choose the right wine.",
     cta: "START THE CONVERSATION",
+    askPlaceholder: "What are you in the mood for? E.g. a red wine with a beef stew",
+    askButton: "ASK",
+    examplesLabel: "Or try:",
+    examples: ["A red wine with beef stew, under €15", "Where can I drink great wine in Amsterdam tonight?", "I love Chardonnay, what should I try next?", "A festive sparkling wine for a birthday"],
   },
   features: [
     {
@@ -42,6 +46,13 @@ export const en: Dictionary = {
     send: "Send",
     thinking: "Bacchi is thinking...",
     greeting: "Hi, I'm Bacchi, your sommelier. What are you in the mood for today?",
+    picks: {
+      heading: "BACCHI RECOMMENDS",
+      inSelection: "From Bacchi's selection",
+      view: "View",
+      buy: "Buy",
+      kinds: { wine: "Wine", restaurant: "Restaurant", cave: "Cave" },
+    },
   },
   about: {
     heading: "THE WORLD OF WINE",

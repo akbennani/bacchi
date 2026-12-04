@@ -17,6 +17,10 @@ export const nl: Dictionary = {
       "Bacchi is je persoonlijke sommelier. Vertel wat je zoekt, stuur een foto van een fles of wijnkaart, en krijg advies waar je echt iets aan hebt.",
     tagline: "Alles wat je nodig hebt om de juiste wijn te kiezen.",
     cta: "BEGIN HET GESPREK",
+    askPlaceholder: "Waar heb je zin in? Bijv. een rode wijn bij stoofvlees",
+    askButton: "VRAAG",
+    examplesLabel: "Of probeer:",
+    examples: ["Een rode wijn bij stoofvlees, onder de €15", "Waar drink ik vanavond goed wijn in Amsterdam?", "Ik hou van Chardonnay, wat moet ik nog proberen?", "Een feestelijke bubbel voor een verjaardag"],
   },
   features: [
     {
@@ -42,6 +46,13 @@ export const nl: Dictionary = {
     send: "Verstuur",
     thinking: "Bacchi denkt na...",
     greeting: "Hoi, ik ben Bacchi, je sommelier. Waar heb je vandaag zin in?",
+    picks: {
+      heading: "BACCHI RAADT AAN",
+      inSelection: "Uit de Bacchi-selectie",
+      view: "Bekijk",
+      buy: "Koop",
+      kinds: { wine: "Wijn", restaurant: "Restaurant", cave: "Cave" },
+    },
   },
   about: {
     heading: "DE WERELD VAN WIJN",
