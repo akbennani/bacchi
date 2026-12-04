@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import OpenAI from "openai";
+import Anthropic from "@anthropic-ai/sdk";
 import {
   getSystemPrompt,
   getWineIntroPrompt,
@@ -11,66 +11,135 @@ import type { Language } from "@/lib/i18n/dictionaries";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
+const MODEL = "claude-opus-5-5";
+const MAX_MESSAGES = 30;
+const MAX_CHARS = 2000;
+
+// Bounded history that starts with a user turn, as the Messages API requires.
+function cleanMessages(messages: unknown): ChatMessage[] {
+  if (!Array.isArray(messages)) return [];
+  const valid: ChatMessage[] = messages
+    .filter(
+      (m) =>
+        m &&
+        (m.role === "user" || m.role === "assistant") &&
+        typeof m.content === "string" &&
+        m.content.trim()
+    )
+    .slice(-MAX_MESSAGES)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_CHARS) }));
+  while (valid.length && valid[0].role !== "user") valid.shift();
+  return valid;
+}
+
+async function ask(
+  client: Anthropic,
+  system: string,
+  messages: ChatMessage[],
+  schema?: Record<string, unknown>
+): Promise<string> {
+  const response = await client.beta.messages.create({
+    model: MODEL,
+    max_tokens: 4000,
+    system,
+    messages,
+    output_config: schema
+      ? { effort: "low", format: { type: "json_schema", schema } }
+      : { effort: "low" },
+    // If a safety classifier declines, let the API retry on Anthropic's
+    // recommended fallback model instead of returning nothing.
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+  });
+  if (response.stop_reason === "refusal") return "";
+  return response.content
+    .map((block) => (block.type === "text" ? block.text : ""))
+    .join("");
+}
+
+function errorResponse(error: unknown) {
+  if (error instanceof Anthropic.AuthenticationError) {
+    console.error("Invalid ANTHROPIC_API_KEY");
+  } else if (error instanceof Anthropic.RateLimitError) {
+    console.error("Anthropic rate limit hit");
+  } else if (error instanceof Anthropic.APIError) {
+    console.error(`Anthropic API error ${error.status}:`, error.message);
+  } else {
+    console.error("Chat request failed", error);
+  }
+  return NextResponse.json(
+    { error: "Bacchi is even niet bereikbaar. Probeer het zo nog eens." },
+    { status: 502 }
+  );
+}
+
 export async function POST(request: NextRequest) {
-  const { messages, language, wineContext, mode, catalog } = (await request.json()) as {
-    messages: ChatMessage[];
+  if (!process.env.ANTHROPIC_API_KEY) {
+    return NextResponse.json(
+      { error: "ANTHROPIC_API_KEY ontbreekt in de omgevingsvariabelen." },
+      { status: 500 }
+    );
+  }
+
+  let body: {
+    messages?: unknown;
     language?: Language;
     wineContext?: WineContext;
     mode?: "wineIntro" | "wineFilter";
     catalog?: FilterableWine[];
   };
-
-  if (!process.env.OPENAI_API_KEY) {
-    return NextResponse.json(
-      { error: "OPENAI_API_KEY ontbreekt in de omgevingsvariabelen." },
-      { status: 500 }
-    );
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Ongeldig verzoek." }, { status: 400 });
   }
 
-  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  const { language = "nl", wineContext, mode, catalog } = body;
+  const messages = cleanMessages(body.messages);
+  const client = new Anthropic();
 
-  if (mode === "wineIntro" && wineContext) {
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      messages: [
-        { role: "system", content: getWineIntroPrompt(language ?? "nl", wineContext) },
+  try {
+    if (mode === "wineIntro" && wineContext) {
+      const reply = await ask(client, getWineIntroPrompt(language, wineContext), [
         { role: "user", content: "Vertel me over deze wijn." },
-      ],
-    });
-    const reply = completion.choices[0]?.message?.content ?? "";
-    return NextResponse.json({ reply });
-  }
-
-  if (mode === "wineFilter" && catalog) {
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: getWineFilterPrompt(language ?? "nl", catalog) },
-        ...messages,
-      ],
-    });
-    const raw = completion.choices[0]?.message?.content ?? "{}";
-    try {
-      const parsed = JSON.parse(raw) as { reply?: string; matchingIds?: string[] };
-      const validIds = new Set(catalog.map((wine) => wine.id));
-      const matchingIds = (parsed.matchingIds ?? []).filter((id) => validIds.has(id));
-      return NextResponse.json({ reply: parsed.reply ?? "", matchingIds });
-    } catch {
-      return NextResponse.json({ error: "Kon het antwoord niet verwerken." }, { status: 500 });
+      ]);
+      return NextResponse.json({ reply });
     }
+
+    if (mode === "wineFilter" && Array.isArray(catalog)) {
+      if (!messages.length) {
+        return NextResponse.json({ error: "Ongeldig verzoek." }, { status: 400 });
+      }
+      const raw = await ask(client, getWineFilterPrompt(language, catalog), messages, {
+        type: "object",
+        properties: {
+          reply: { type: "string" },
+          matchingIds: { type: "array", items: { type: "string" } },
+        },
+        required: ["reply", "matchingIds"],
+        additionalProperties: false,
+      });
+      try {
+        const parsed = JSON.parse(raw) as { reply?: string; matchingIds?: string[] };
+        const validIds = new Set(catalog.map((wine) => wine.id));
+        const matchingIds = (parsed.matchingIds ?? []).filter((id) => validIds.has(id));
+        return NextResponse.json({ reply: parsed.reply ?? "", matchingIds });
+      } catch {
+        return NextResponse.json({ error: "Kon het antwoord niet verwerken." }, { status: 500 });
+      }
+    }
+
+    if (!messages.length) {
+      return NextResponse.json({ error: "Ongeldig verzoek." }, { status: 400 });
+    }
+    const userMessageCount = messages.filter((m) => m.role === "user").length;
+    const reply = await ask(
+      client,
+      getSystemPrompt(language, userMessageCount, wineContext),
+      messages
+    );
+    return NextResponse.json({ reply });
+  } catch (error) {
+    return errorResponse(error);
   }
-
-  const userMessageCount = messages.filter((m) => m.role === "user").length;
-  const completion = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
-    messages: [
-      { role: "system", content: getSystemPrompt(language ?? "nl", userMessageCount, wineContext) },
-      ...messages,
-    ],
-  });
-
-  const reply = completion.choices[0]?.message?.content ?? "";
-  return NextResponse.json({ reply });
 }
-
