@@ -101,25 +101,12 @@ export function EuropeDrilldownMap({
     return { center: EUROPE_CENTER, scale: EUROPE_SCALE };
   }, [level, country, countryCentroid, cityCentroid]);
 
-  // Countries with venues in a single city skip the coarse country view (the
-  // 110m world data only shows a rough outline) and go straight to streets.
-  function citiesIn(target: string) {
-    return Array.from(
-      new Set(plottable.filter((l) => l.country === target && l.city).map((l) => l.city!)),
-    );
-  }
-
+  // Europe -> country (cream outline map, Bacchi style) -> city streets.
   function openCountry(target: string) {
-    const cities = citiesIn(target);
     setCountry(target);
+    setCity(null);
     setActiveName(null);
-    if (cities.length === 1) {
-      setCity(cities[0]);
-      setLevel("city");
-    } else {
-      setCity(null);
-      setLevel("country");
-    }
+    setLevel("country");
   }
 
   function handleMarkerClick(listing: VenueListing) {
@@ -138,10 +125,6 @@ export function EuropeDrilldownMap({
 
   function goBack() {
     if (level === "city") {
-      if (country && citiesIn(country).length === 1) {
-        goToLevel("europe");
-        return;
-      }
       setLevel("country");
       setCity(null);
       setActiveName(null);
@@ -183,7 +166,7 @@ export function EuropeDrilldownMap({
             <>
               {" / "}
               <button
-                onClick={() => (citiesIn(country).length === 1 ? undefined : goToLevel("country"))}
+                onClick={() => goToLevel("country")}
                 className={level === "country" ? "text-bacchi-red" : "hover:underline"}
               >
                 {country}
