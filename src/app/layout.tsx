@@ -1,42 +1,35 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Anton, Inter } from "next/font/google";
+import { LanguageProvider } from "@/lib/i18n/language-context";
+import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const display = Anton({
+  variable: "--font-display",
   subsets: ["latin"],
+  weight: "400",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const body = Inter({
+  variable: "--font-body",
   subsets: ["latin"],
 });
-
-const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3000";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: "Bacchi · Sommelier & horecagids",
+  title: "Bacchi — je persoonlijke sommelier",
   description:
-    "Vraag Bacchi welke wijn je moet kiezen, waar je vanavond eet of in welk hotel je slaapt. Een eigenwijze AI-sommelier en horecagids.",
-  openGraph: {
-    title: "Bacchi · Sommelier & horecagids",
-    description:
-      "Welke wijn, welk restaurant, welk hotel? Vraag het Bacchi.",
-    locale: "nl_NL",
-    type: "website",
-  },
+    "Bacchi helpt je de wijn te vinden die je echt lekker vindt. Geen tijd, geld of smaak meer verspillen.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="nl"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${display.variable} ${body.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col bg-bacchi-cream text-bacchi-ink">
+        <LanguageProvider>{children}</LanguageProvider>
+      </body>
     </html>
   );
 }

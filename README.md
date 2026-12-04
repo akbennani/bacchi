@@ -1,25 +1,25 @@
-# Bacchi · Sommelier & horecagids
+# Bacchi · je persoonlijke sommelier
 
-**Welke wijn, welk restaurant, welk hotel?** Bacchi is een AI-chatassistent die je helpt kiezen: als sommelier (welke fles bij je gerecht, binnen je budget, en waarom) en als eigenwijze horecagids (waar je eet, drinkt en slaapt). Geïnspireerd door de redactionele, eerlijke toon van Franse eet- en uitgaansgidsen.
+**Altijd de juiste wijnkeuze.** Bacchi is een AI-sommelier en wijngids: vertel wat je zoekt en krijg advies waar je echt iets aan hebt. Daarnaast een redactionele selectie van wijnen, restaurants en caves (wijnbars/-winkels) met kaarten, in het Nederlands, Engels en Frans.
 
-![Bacchi startscherm](docs/screenshots/home-desktop.png)
+![Bacchi homepage](docs/screenshots/home-desktop.png)
 
-| Gesprek (desktop) | Mobiel |
+| Wijnen | Restaurants |
 | --- | --- |
-| ![Gesprek met Bacchi](docs/screenshots/chat-desktop.png) | ![Bacchi op mobiel](docs/screenshots/chat-mobile.png) |
+| ![Wijnen](docs/screenshots/wines-desktop.png) | ![Restaurants](docs/screenshots/restaurants-desktop.png) |
 
 ## Wat het doet
 
-- **Sommelier**: smaakprofiel achterhalen, wijn-spijscombinaties, advies binnen budget, met uitleg over druif, regio en stijl.
-- **Horecagids**: restaurants, bars en hotels op basis van stad, gelegenheid, sfeer en budget.
-- **Startsuggesties** zodat je meteen kunt proberen, en **streaming antwoorden** die woord voor woord verschijnen.
-- Licht en donker thema, werkt op mobiel, Nederlandse SEO-metadata en een automatisch gegenereerde preview-afbeelding voor delen op social media.
+- **Vraag het Bacchi** (`/chat`): een sommelier die eerst doorvraagt (kleur, droog/zoet, licht/vol, gelegenheid, budget) en dan concreet adviseert.
+- **Wijnen** (`/wines`): catalogus met een chat-filter die de lijst live versmalt op basis van wat je vertelt, plus een korte introductie per fles.
+- **Restaurants** en **Caves**: plekken waar de wijnkaart serieus wordt genomen, op een kaart van Europa met inzoomen tot op straatniveau.
+- Meertalig (NL/EN/FR) en responsive.
 
 ## Tech stack
 
 - [Next.js](https://nextjs.org) (App Router) met React en TypeScript
-- Tailwind CSS v4
-- Claude API (`claude-opus-5-5`) via de Anthropic SDK, met streaming via een Route Handler (`src/app/api/chat/route.ts`)
+- Tailwind CSS v4, Leaflet en react-simple-maps voor de kaarten
+- Claude API (`claude-opus-5-5`) via de Anthropic SDK, via een Route Handler (`src/app/api/chat/route.ts`), met structured output voor het wijnfilter
 - De persoonlijkheid van Bacchi staat in `src/lib/bacchi-persona.ts`
 
 ## Lokaal draaien

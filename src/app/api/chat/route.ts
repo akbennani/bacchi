@@ -1,21 +1,75 @@
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
-import { BACCHI_SYSTEM_PROMPT } from "@/lib/bacchi-persona";
+import {
+  getSystemPrompt,
+  getWineIntroPrompt,
+  getWineFilterPrompt,
+  type WineContext,
+  type FilterableWine,
+} from "@/lib/bacchi-persona";
+import type { Language } from "@/lib/i18n/dictionaries";
+
+type ChatMessage = { role: "user" | "assistant"; content: string };
 
 const MODEL = "claude-opus-5-5";
 const MAX_MESSAGES = 30;
 const MAX_CHARS = 2000;
 
-function isValidMessages(value: unknown): value is Anthropic.MessageParam[] {
-  return (
-    Array.isArray(value) &&
-    value.length > 0 &&
-    value.every(
+// Bounded history that starts with a user turn, as the Messages API requires.
+function cleanMessages(messages: unknown): ChatMessage[] {
+  if (!Array.isArray(messages)) return [];
+  const valid: ChatMessage[] = messages
+    .filter(
       (m) =>
         m &&
         (m.role === "user" || m.role === "assistant") &&
-        typeof m.content === "string"
+        typeof m.content === "string" &&
+        m.content.trim()
     )
+    .slice(-MAX_MESSAGES)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_CHARS) }));
+  while (valid.length && valid[0].role !== "user") valid.shift();
+  return valid;
+}
+
+async function ask(
+  client: Anthropic,
+  system: string,
+  messages: ChatMessage[],
+  schema?: Record<string, unknown>
+): Promise<string> {
+  const response = await client.beta.messages.create({
+    model: MODEL,
+    max_tokens: 4000,
+    system,
+    messages,
+    output_config: schema
+      ? { effort: "low", format: { type: "json_schema", schema } }
+      : { effort: "low" },
+    // If a safety classifier declines, let the API retry on Anthropic's
+    // recommended fallback model instead of returning nothing.
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+  });
+  if (response.stop_reason === "refusal") return "";
+  return response.content
+    .map((block) => (block.type === "text" ? block.text : ""))
+    .join("");
+}
+
+function errorResponse(error: unknown) {
+  if (error instanceof Anthropic.AuthenticationError) {
+    console.error("Invalid ANTHROPIC_API_KEY");
+  } else if (error instanceof Anthropic.RateLimitError) {
+    console.error("Anthropic rate limit hit");
+  } else if (error instanceof Anthropic.APIError) {
+    console.error(`Anthropic API error ${error.status}:`, error.message);
+  } else {
+    console.error("Chat request failed", error);
+  }
+  return NextResponse.json(
+    { error: "Bacchi is even niet bereikbaar. Probeer het zo nog eens." },
+    { status: 502 }
   );
 }
 
@@ -27,73 +81,65 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let body: unknown;
+  let body: {
+    messages?: unknown;
+    language?: Language;
+    wineContext?: WineContext;
+    mode?: "wineIntro" | "wineFilter";
+    catalog?: FilterableWine[];
+  };
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Ongeldig verzoek." }, { status: 400 });
   }
 
-  const messages = (body as { messages?: unknown })?.messages;
-  if (!isValidMessages(messages)) {
-    return NextResponse.json({ error: "Ongeldig verzoek." }, { status: 400 });
-  }
-
-  // Keep the conversation bounded, and start with a user turn as the API requires
-  // (the UI's welcome message is an assistant turn).
-  const trimmed = messages
-    .slice(-MAX_MESSAGES)
-    .map((m) => ({ role: m.role, content: String(m.content).slice(0, MAX_CHARS) }));
-  while (trimmed.length && trimmed[0].role !== "user") trimmed.shift();
-  if (!trimmed.length) {
-    return NextResponse.json({ error: "Ongeldig verzoek." }, { status: 400 });
-  }
-
+  const { language = "nl", wineContext, mode, catalog } = body;
+  const messages = cleanMessages(body.messages);
   const client = new Anthropic();
-  const stream = client.beta.messages.stream({
-    model: MODEL,
-    max_tokens: 4000,
-    system: BACCHI_SYSTEM_PROMPT,
-    output_config: { effort: "low" }, // chat: snappy answers
-    // If a request is declined by a safety classifier, let the API retry it on
-    // Anthropic's recommended fallback model instead of returning nothing.
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    messages: trimmed,
-  });
 
-  const encoder = new TextEncoder();
-  const responseBody = new ReadableStream({
-    async start(controller) {
-      try {
-        for await (const event of stream) {
-          if (
-            event.type === "content_block_delta" &&
-            event.delta.type === "text_delta"
-          ) {
-            controller.enqueue(encoder.encode(event.delta.text));
-          }
-        }
-      } catch (error) {
-        if (error instanceof Anthropic.AuthenticationError) {
-          console.error("Invalid ANTHROPIC_API_KEY");
-        } else if (error instanceof Anthropic.RateLimitError) {
-          console.error("Anthropic rate limit hit");
-        } else if (error instanceof Anthropic.APIError) {
-          console.error(`Anthropic API error ${error.status}:`, error.message);
-        } else {
-          console.error("Chat stream failed", error);
-        }
-      } finally {
-        controller.close();
+  try {
+    if (mode === "wineIntro" && wineContext) {
+      const reply = await ask(client, getWineIntroPrompt(language, wineContext), [
+        { role: "user", content: "Vertel me over deze wijn." },
+      ]);
+      return NextResponse.json({ reply });
+    }
+
+    if (mode === "wineFilter" && Array.isArray(catalog)) {
+      if (!messages.length) {
+        return NextResponse.json({ error: "Ongeldig verzoek." }, { status: 400 });
       }
-    },
-  });
+      const raw = await ask(client, getWineFilterPrompt(language, catalog), messages, {
+        type: "object",
+        properties: {
+          reply: { type: "string" },
+          matchingIds: { type: "array", items: { type: "string" } },
+        },
+        required: ["reply", "matchingIds"],
+        additionalProperties: false,
+      });
+      try {
+        const parsed = JSON.parse(raw) as { reply?: string; matchingIds?: string[] };
+        const validIds = new Set(catalog.map((wine) => wine.id));
+        const matchingIds = (parsed.matchingIds ?? []).filter((id) => validIds.has(id));
+        return NextResponse.json({ reply: parsed.reply ?? "", matchingIds });
+      } catch {
+        return NextResponse.json({ error: "Kon het antwoord niet verwerken." }, { status: 500 });
+      }
+    }
 
-  return new Response(responseBody, {
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "no-store",
-    },
-  });
+    if (!messages.length) {
+      return NextResponse.json({ error: "Ongeldig verzoek." }, { status: 400 });
+    }
+    const userMessageCount = messages.filter((m) => m.role === "user").length;
+    const reply = await ask(
+      client,
+      getSystemPrompt(language, userMessageCount, wineContext),
+      messages
+    );
+    return NextResponse.json({ reply });
+  } catch (error) {
+    return errorResponse(error);
+  }
 }
