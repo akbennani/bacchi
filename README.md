@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bacchi · Sommelier & horecagids
 
-## Getting Started
+**Welke wijn, welk restaurant, welk hotel?** Bacchi is een AI-chatassistent die je helpt kiezen: als sommelier (welke fles bij je gerecht, binnen je budget, en waarom) en als eigenwijze horecagids (waar je eet, drinkt en slaapt). Geïnspireerd door de redactionele, eerlijke toon van Franse eet- en uitgaansgidsen.
 
-First, run the development server:
+![Bacchi startscherm](docs/screenshots/home-desktop.png)
+
+| Gesprek (desktop) | Mobiel |
+| --- | --- |
+| ![Gesprek met Bacchi](docs/screenshots/chat-desktop.png) | ![Bacchi op mobiel](docs/screenshots/chat-mobile.png) |
+
+## Wat het doet
+
+- **Sommelier**: smaakprofiel achterhalen, wijn-spijscombinaties, advies binnen budget, met uitleg over druif, regio en stijl.
+- **Horecagids**: restaurants, bars en hotels op basis van stad, gelegenheid, sfeer en budget.
+- **Startsuggesties** zodat je meteen kunt proberen, en **streaming antwoorden** die woord voor woord verschijnen.
+- Licht en donker thema, werkt op mobiel, Nederlandse SEO-metadata en een automatisch gegenereerde preview-afbeelding voor delen op social media.
+
+## Tech stack
+
+- [Next.js](https://nextjs.org) (App Router) met React en TypeScript
+- Tailwind CSS v4
+- Claude API (`claude-opus-5-5`) via de Anthropic SDK, met streaming via een Route Handler (`src/app/api/chat/route.ts`)
+- De persoonlijkheid van Bacchi staat in `src/lib/bacchi-persona.ts`
+
+## Lokaal draaien
 
 ```bash
+npm install
+echo "ANTHROPIC_API_KEY=sk-ant-..." > .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Live zetten op Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Ga naar [vercel.com/new](https://vercel.com/new) en importeer deze repository.
+2. Voeg onder *Environment Variables* `ANTHROPIC_API_KEY` toe (maak een key aan op [platform.claude.com](https://platform.claude.com)).
+3. Klik op *Deploy*. Je krijgt een publieke link, bijvoorbeeld `bacchi.vercel.app`, die je kunt delen.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Tip: stel in de Claude Console een maandelijkse uitgavenlimiet in, zodat een gedeelde demo-link geen verrassingen oplevert.
