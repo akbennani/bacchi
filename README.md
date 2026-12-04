@@ -36,7 +36,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 1. Ga naar [vercel.com/new](https://vercel.com/new) en importeer deze repository.
 2. Voeg onder *Environment Variables* `ANTHROPIC_API_KEY` toe (maak een key aan op [platform.claude.com](https://platform.claude.com)).
-3. Optioneel, voor de kaartstijl (CARTO Voyager): vraag gratis een key aan op [carto.com/basemaps/apikey](https://www.carto.com/basemaps/apikey/) en voeg die toe als `NEXT_PUBLIC_CARTO_KEY`. Zonder key toont de straatkaart OpenStreetMap.
+3. Optioneel, voor de kaartstijl (CARTO Voyager): vraag gratis een key aan op [carto.com/basemaps/apikey](https://www.carto.com/basemaps/apikey/) en voeg die toe als `NEXT_PUBLIC_CARTO_KEY` (type *Config*, want Vercel staat `NEXT_PUBLIC_`-waarden niet toe als *Secret*; beperk de key in het CARTO-dashboard tot je eigen domein). Daarna opnieuw deployen, want de waarde wordt tijdens de build in de site gezet. Zonder key toont de straatkaart OpenStreetMap.
 4. Klik op *Deploy*. Je krijgt een publieke link, bijvoorbeeld `bacchi.vercel.app`, die je kunt delen.
 
 Tip: stel in de Claude Console een maandelijkse uitgavenlimiet in, zodat een gedeelde demo-link geen verrassingen oplevert.
