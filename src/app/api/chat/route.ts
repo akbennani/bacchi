@@ -8,6 +8,7 @@ import {
   type FilterableWine,
 } from "@/lib/bacchi-persona";
 import type { Language } from "@/lib/i18n/dictionaries";
+import { PICKS_SCHEMA, enrichPicks, selectionPrompt, type RawPick } from "@/lib/picks";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -133,12 +134,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Ongeldig verzoek." }, { status: 400 });
     }
     const userMessageCount = messages.filter((m) => m.role === "user").length;
-    const reply = await ask(
+    const raw = await ask(
       client,
-      getSystemPrompt(language, userMessageCount, wineContext),
-      messages
+      getSystemPrompt(language, userMessageCount, wineContext) + selectionPrompt(language),
+      messages,
+      PICKS_SCHEMA as unknown as Record<string, unknown>
     );
-    return NextResponse.json({ reply });
+    try {
+      const parsed = JSON.parse(raw) as { reply?: string; picks?: RawPick[] };
+      return NextResponse.json({
+        reply: parsed.reply ?? "",
+        picks: enrichPicks(parsed.picks ?? [], language),
+      });
+    } catch {
+      // Refusal or unparsable output: show whatever text came back, no cards.
+      return NextResponse.json({ reply: raw, picks: [] });
+    }
   } catch (error) {
     return errorResponse(error);
   }

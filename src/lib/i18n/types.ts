@@ -29,6 +29,10 @@ export type Dictionary = {
     subtitle: string;
     tagline: string;
     cta: string;
+    askPlaceholder: string;
+    askButton: string;
+    examplesLabel: string;
+    examples: string[];
   };
   features: Feature[];
   chat: {
@@ -38,6 +42,13 @@ export type Dictionary = {
     send: string;
     thinking: string;
     greeting: string;
+    picks: {
+      heading: string;
+      inSelection: string;
+      view: string;
+      buy: string;
+      kinds: { wine: string; restaurant: string; cave: string };
+    };
   };
   about: { heading: string; intro: string; regions: Region[] };
   restaurantsPage: {

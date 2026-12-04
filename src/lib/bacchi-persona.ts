@@ -1,6 +1,6 @@
 import type { Language } from "@/lib/i18n/dictionaries";
 
-export const MAX_QUESTIONS = 4;
+export const MAX_QUESTIONS = 2;
 
 const PROMPTS: Record<Language, string> = {
   nl: `
